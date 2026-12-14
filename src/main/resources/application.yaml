@@ -2,25 +2,24 @@ spring:
   application:
     name: content-community-engine
 
-    datasource:
-      url: jdbc:postgresql://localhost:5433/content_engine_db
-      username: engine_user
-      password: secret
-      driver-class-name: org.postgresql.Driver
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 
-    jpa:
-      open-in-view: false
-      show-sql: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
       hibernate:
-        ddl-auto: validate
-      properties:
-        hibernate:
-          format_sql: true
+        default_batch_fetch_size: 32
 
-    flyway:
-      enabled: true
-      baseline-on-migrate: true
-      locations: classpath:db/migration
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
 
   data:
     web:
