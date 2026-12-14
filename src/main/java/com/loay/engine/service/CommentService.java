@@ -1,12 +1,14 @@
 package com.loay.engine.service;
 
 import com.loay.engine.dto.request.CreateCommentRequest;
+import com.loay.engine.dto.request.UpdateCommentRequest;
 import com.loay.engine.dto.response.CommentResponse;
 import com.loay.engine.entity.Comment;
 import com.loay.engine.entity.Post;
 import com.loay.engine.entity.User;
 import com.loay.engine.entity.enums.PostStatus;
 import com.loay.engine.exception.BusinessRuleException;
+import com.loay.engine.exception.ForbiddenOperationException;
 import com.loay.engine.exception.ResourceNotFoundException;
 import com.loay.engine.mapper.CommentMapper;
 import com.loay.engine.repository.CommentRepository;
@@ -54,5 +56,35 @@ public class CommentService {
         }
 
         return commentMapper.toResponse(commentRepository.saveAndFlush(comment));
+    }
+
+    @Transactional
+    public CommentResponse updateComment(UUID userId, Long commentId, UpdateCommentRequest request){
+        Comment comment = getCommentAndVerifyOwnership(userId, commentId);
+
+        commentMapper.updateEntityFromRequest(request, comment);
+        commentRepository.flush();
+        return commentMapper.toResponse(comment);
+    }
+
+    @Transactional
+    public void deleteComment(UUID userId, Long commentId){
+        Comment comment = getCommentAndVerifyOwnership(userId, commentId);
+        commentRepository.delete(comment);
+    }
+
+    private Comment getCommentAndVerifyOwnership(UUID userId, Long commentId) {
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Comment", "id", commentId
+                ));
+
+        if (!comment.getUser().getId().equals(userId)) {
+            throw new ForbiddenOperationException(
+                    "You can only manage your own comments"
+            );
+        }
+
+        return comment;
     }
 }
