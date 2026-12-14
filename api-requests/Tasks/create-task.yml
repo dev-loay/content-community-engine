@@ -1,0 +1,40 @@
+info:
+  name: "Create Task"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/tasks"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno test task",
+        "description": "Exercise ownership and filtering",
+        "dueDate": "{{taskDueDate}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("taskId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Task", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("IN_PROGRESS");
+          expect(res.body.priority).to.equal("MEDIUM");
+          expect(res.headers.location).to.include(String(res.body.id));
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

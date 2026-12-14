@@ -1,0 +1,36 @@
+info:
+  name: "Reject Blank Post Title"
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "",
+        "content": "Synthetic body for publish and update checks.",
+        "tags": [
+          "seed-java"
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 — Reject Blank Post Title", () => {
+          expect(res.status).to.equal(400);
+          expect(res.body.title).to.equal("Validation Failed");
+          expect(res.body.properties?.errors ?? res.body.errors).to.have.property("title");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

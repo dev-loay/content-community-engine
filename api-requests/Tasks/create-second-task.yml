@@ -1,0 +1,39 @@
+info:
+  name: "Create Second Task for Paging"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/tasks"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Second Bruno test task",
+        "description": "Exercise ownership and filtering",
+        "dueDate": "{{taskDueDate}}",
+        "status": "PENDING"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("secondTaskId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Second Task for Paging", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("PENDING");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

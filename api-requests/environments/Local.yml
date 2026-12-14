@@ -1,0 +1,30 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: |
+      http://localhost:8081
+    description: ""
+  - name: apiPrefix
+    value: /api/v1
+    description: ""
+  - name: seedUsername
+    value: seed-feed-user-01
+    description: ""
+  - name: seedSlug
+    value: seed-feed-post-001
+    description: ""
+  - name: seedKeyword
+    value: java
+    description: ""
+  - name: seedTag
+    value: seed-java
+    description: ""
+  - name: cursorSize
+    value: "10"
+    description: ""
+  - name: taskDueDate
+    value: 2099-01-10
+    description: ""
+  - name: taskDueBefore
+    value: 2099-01-11T00:00:00
+    description: ""

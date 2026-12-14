@@ -1,0 +1,39 @@
+info:
+  name: "Edit Published Post and Clear Tags"
+  type: http
+  seq: 17
+
+http:
+  method: PUT
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts/{{postId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno revised published post",
+        "content": "Synthetic body for publish and update checks.",
+        "tags": [],
+        "status": "PUBLISHED"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — Edit Published Post and Clear Tags", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.title).to.equal("Bruno revised published post");
+          expect(res.body.slug).to.equal(bru.getVar("postSlug"));
+          // PostgreSQL stores microseconds while the publish response can include nanoseconds.
+          const difference = Math.abs(Date.parse(res.body.publishedAt) - Date.parse(bru.getVar("publishedAt")));
+          expect(difference).to.be.at.most(1);
+          expect(res.body.tags).to.be.empty;
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

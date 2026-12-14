@@ -1,0 +1,33 @@
+info:
+  name: "Reject Invalid User"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "",
+        "email": "not-an-email"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 — Reject Invalid User", () => {
+          expect(res.status).to.equal(400);
+          expect(res.body.title).to.equal("Validation Failed");
+          expect(res.body.properties?.errors ?? res.body.errors).to.have.property("email");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

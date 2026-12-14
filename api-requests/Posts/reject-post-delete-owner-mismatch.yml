@@ -1,0 +1,22 @@
+info:
+  name: "Reject Delete by Another User"
+  type: http
+  seq: 22
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{otherId}}/posts/{{postId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("403 — Reject Delete by Another User", () => {
+          expect(res.status).to.equal(403);
+          expect(res.body.title).to.equal("Access Denied");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

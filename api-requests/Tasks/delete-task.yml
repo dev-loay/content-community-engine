@@ -1,0 +1,21 @@
+info:
+  name: "Delete Task"
+  type: http
+  seq: 11
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/tasks/{{taskId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 — Delete Task", () => {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

@@ -1,0 +1,34 @@
+info:
+  name: "List First Cursor Page"
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/posts?size={{cursorSize}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("feedCursor", res.body.nextCursor);
+          bru.setVar("firstFeedIds", JSON.stringify(res.body.content.map(post => post.id)));
+          bru.setVar("firstFeedLastTime", res.body.content.at(-1)?.publishedAt);
+        }
+    - type: tests
+      code: |-
+        test("200 — List First Cursor Page", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.hasNext).to.equal(true);
+          expect(res.body.content).to.have.lengthOf(Number(bru.interpolate("{{cursorSize}}")));
+          const last = res.body.content.at(-1);
+          const [date, id] = res.body.nextCursor.split(",");
+          expect(Date.parse(date)).to.equal(Date.parse(last.publishedAt));
+          expect(id).to.equal(String(last.id));
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

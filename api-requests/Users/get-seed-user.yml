@@ -1,0 +1,27 @@
+info:
+  name: "Get Seed User by Username"
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/users/by-username/{{seedUsername}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("seedUserId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("200 — Get Seed User by Username", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.username).to.equal(bru.interpolate("{{seedUsername}}"));
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

@@ -1,0 +1,33 @@
+info:
+  name: "Update Test Owner"
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{ownerName}}",
+        "email": "{{ownerName}}-updated@example.invalid"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — Update Test Owner", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.id).to.equal(bru.getVar("ownerId"));
+          expect(res.body.email).to.equal(bru.getVar("ownerName") + "-updated@example.invalid");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

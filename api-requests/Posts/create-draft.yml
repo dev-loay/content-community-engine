@@ -1,0 +1,44 @@
+info:
+  name: "Create Draft Post"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno lifecycle draft",
+        "content": "Synthetic body for publish and update checks.",
+        "tags": [
+          "seed-java"
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("postId", res.body.id);
+          bru.setVar("postSlug", res.body.slug);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Draft Post", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("DRAFT");
+          expect(res.body.publishedAt).to.equal(null);
+          expect(res.body.authorId).to.equal(bru.getVar("ownerId"));
+          expect(res.body.slug).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

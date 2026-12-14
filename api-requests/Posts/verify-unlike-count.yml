@@ -1,0 +1,22 @@
+info:
+  name: "Verify Published Post Unlike Count"
+  type: http
+  seq: 21
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/posts/{{postSlug}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — Verify Published Post Unlike Count", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.likeCount).to.equal(0);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

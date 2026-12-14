@@ -1,0 +1,43 @@
+info:
+  name: "Create Second Test User"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{otherName}}",
+        "email": "{{otherName}}@example.invalid"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("otherName", "bruno-other-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
+        bru.setVar("otherId", "");
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("otherId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Second Test User", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.username).to.equal(bru.getVar("otherName"));
+          expect(res.body.id).to.be.a("string");
+          expect(res.headers.location).to.include(res.body.id);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

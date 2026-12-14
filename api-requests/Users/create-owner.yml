@@ -1,0 +1,43 @@
+info:
+  name: "Create Test Owner"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{ownerName}}",
+        "email": "{{ownerName}}@example.invalid"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("ownerName", "bruno-owner-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
+        bru.setVar("ownerId", "");
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("ownerId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Test Owner", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.username).to.equal(bru.getVar("ownerName"));
+          expect(res.body.id).to.be.a("string");
+          expect(res.headers.location).to.include(res.body.id);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

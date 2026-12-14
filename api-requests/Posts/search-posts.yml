@@ -1,0 +1,23 @@
+info:
+  name: "Search Published Posts"
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/posts?keyword={{seedKeyword}}&size=5"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — Search Published Posts", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.content).not.to.be.empty;
+          expect(res.body.content.every(post => (post.title + " " + post.content).toLowerCase().includes(bru.interpolate("{{seedKeyword}}").toLowerCase()))).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

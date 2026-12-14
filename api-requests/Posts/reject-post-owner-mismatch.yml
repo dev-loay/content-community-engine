@@ -1,0 +1,36 @@
+info:
+  name: "Reject Update by Another User"
+  type: http
+  seq: 14
+
+http:
+  method: PUT
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{otherId}}/posts/{{postId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno lifecycle draft",
+        "content": "Synthetic body for publish and update checks.",
+        "tags": [
+          "seed-java"
+        ],
+        "status": "PUBLISHED"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("403 — Reject Update by Another User", () => {
+          expect(res.status).to.equal(403);
+          expect(res.body.title).to.equal("Access Denied");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

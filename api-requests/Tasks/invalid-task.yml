@@ -1,0 +1,34 @@
+info:
+  name: "Reject Task Due in the Past"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/tasks"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno test task",
+        "description": "Exercise ownership and filtering",
+        "dueDate": "2000-01-01"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 — Reject Task Due in the Past", () => {
+          expect(res.status).to.equal(400);
+          expect(res.body.title).to.equal("Validation Failed");
+          expect(res.body.properties?.errors ?? res.body.errors).to.have.property("dueDate");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

@@ -1,0 +1,27 @@
+info:
+  name: "List Next Cursor Page"
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/posts?size={{cursorSize}}&cursor={{feedCursor}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — List Next Cursor Page", () => {
+          expect(res.status).to.equal(200);
+          const previous = JSON.parse(bru.getVar("firstFeedIds"));
+          expect(res.body.content).to.have.lengthOf(Number(bru.interpolate("{{cursorSize}}")));
+          expect(res.body.content.every(post => !previous.includes(post.id))).to.equal(true);
+          const first = res.body.content[0];
+          expect(first.publishedAt).to.equal(bru.getVar("firstFeedLastTime"));
+          expect(first.id).to.be.below(previous.at(-1));
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

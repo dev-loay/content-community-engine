@@ -1,0 +1,23 @@
+info:
+  name: "Filter Tasks by Status and Due Date"
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/tasks?status=IN_PROGRESS&dueBefore={{taskDueBefore}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — Filter Tasks by Status and Due Date", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.content).to.have.lengthOf(1);
+          expect(res.body.content[0].id).to.equal(bru.getVar("taskId"));
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

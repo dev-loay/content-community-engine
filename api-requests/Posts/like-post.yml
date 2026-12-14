@@ -1,0 +1,22 @@
+info:
+  name: "Like Published Post"
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{otherId}}/posts/{{postId}}/likes/toggle"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 — Like Published Post", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.liked).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

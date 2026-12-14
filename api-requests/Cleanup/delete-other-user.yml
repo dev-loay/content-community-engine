@@ -1,0 +1,21 @@
+info:
+  name: "Delete Second Test User"
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{otherId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 — Delete Second Test User", () => {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

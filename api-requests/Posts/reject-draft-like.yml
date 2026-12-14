@@ -1,0 +1,23 @@
+info:
+  name: "Reject Like on Draft"
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{otherId}}/posts/{{postId}}/likes/toggle"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 — Reject Like on Draft", () => {
+          expect(res.status).to.equal(400);
+          expect(res.body.title).to.equal("Business Rule Violation");
+          expect(res.body.detail).to.include("Only published posts");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false
