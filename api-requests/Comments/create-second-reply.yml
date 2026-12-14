@@ -1,0 +1,42 @@
+info:
+  name: "Create Second Reply"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts/{{commentFixturePostId}}/comments"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Second reply from the owner.",
+        "parentCommentId": {{commentRootId}}
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("commentSecondReplyId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Second Reply", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.postId).to.equal(bru.getVar("commentFixturePostId"));
+          expect(res.body.authorId).to.equal(bru.getVar("ownerId"));
+          expect(res.body.parentCommentId).to.equal(bru.getVar("commentRootId"));
+          expect(res.body.content).to.equal("Second reply from the owner.");
+          expect(res.body.authorUsername).to.be.a("string");
+          expect(res.body.createdAt).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

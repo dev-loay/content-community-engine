@@ -1,0 +1,32 @@
+info:
+  name: "List Oldest Reply"
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}{{apiPrefix}}/comments/{{commentRootId}}/replies?size=1"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("commentRepliesCursor", res.body.nextCursor);
+        }
+    - type: tests
+      code: |-
+        test("200 — List Oldest Reply", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.content).to.have.lengthOf(1);
+          const comment = res.body.content[0];
+          expect(comment.id).to.equal(bru.getVar("commentReplyId"));
+          expect(comment.parentCommentId).to.equal(bru.getVar("commentRootId"));
+          expect(res.body.hasNext).to.equal(true);
+          expect(res.body.nextCursor.split(",")[1]).to.equal(String(comment.id));
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

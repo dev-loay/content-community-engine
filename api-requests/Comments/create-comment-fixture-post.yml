@@ -1,0 +1,40 @@
+info:
+  name: "Create Published Comment Fixture"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Bruno comment fixture",
+        "content": "Temporary post for comment and reply tests.",
+        "status": "PUBLISHED"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("commentFixturePostId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Published Comment Fixture", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("PUBLISHED");
+          expect(res.body.authorId).to.equal(bru.getVar("ownerId"));
+          expect(res.body.id).to.be.a("number");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

@@ -1,0 +1,33 @@
+info:
+  name: "Reject Reply to a Reply"
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts/{{commentFixturePostId}}/comments"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "content": "This reply should be rejected.",
+        "parentCommentId": {{commentReplyId}}
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("400 — Reject Reply to a Reply", () => {
+          expect(res.status).to.equal(400);
+          expect(res.body.title).to.equal("Business Rule Violation");
+          expect(res.body.detail).to.include("Replies are only allowed on top-level comments");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

@@ -1,0 +1,31 @@
+info:
+  name: "Reject Comment Update by Another User"
+  type: http
+  seq: 14
+
+http:
+  method: PUT
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{otherId}}/comments/{{commentRootId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Forbidden edit."
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("403 — Reject Comment Update by Another User", () => {
+          expect(res.status).to.equal(403);
+          expect(res.body.title).to.equal("Access Denied");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

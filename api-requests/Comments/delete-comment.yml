@@ -1,0 +1,21 @@
+info:
+  name: "Delete Top-Level Comment"
+  type: http
+  seq: 17
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/comments/{{commentRootId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 — Delete Top-Level Comment", () => {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

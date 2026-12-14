@@ -1,0 +1,41 @@
+info:
+  name: "Create Second Top-Level Comment"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}{{apiPrefix}}/users/{{ownerId}}/posts/{{commentFixturePostId}}/comments"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Second top-level comment."
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("commentSecondRootId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 — Create Second Top-Level Comment", () => {
+          expect(res.status).to.equal(201);
+          expect(res.body.postId).to.equal(bru.getVar("commentFixturePostId"));
+          expect(res.body.authorId).to.equal(bru.getVar("ownerId"));
+          expect(res.body.parentCommentId).to.equal(null);
+          expect(res.body.content).to.equal("Second top-level comment.");
+          expect(res.body.authorUsername).to.be.a("string");
+          expect(res.body.createdAt).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  followRedirects: false

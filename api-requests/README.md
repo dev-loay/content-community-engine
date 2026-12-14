@@ -21,7 +21,9 @@ SPRING_DATASOURCE_USERNAME=postgres SPRING_DATASOURCE_PASSWORD='' \
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed
 ```
 
-Run the whole collection in order **Users → Tasks → Posts → Cleanup**. Request scripts retain IDs, the slug, and the feed cursor as runtime variables. For manual runs in the same session, start with both user creation requests and run each prerequisite before its dependent request. Run both cursor requests against the fresh seeded feed before creating any extra published fixtures.
+Run the whole collection in order **Users → Tasks → Posts → Comments → Cleanup**. Request scripts retain IDs, slugs, and cursors as runtime variables. For manual runs in the same session, start with both user creation requests and run each prerequisite before its dependent request. Run both feed cursor requests against the fresh seeded feed before creating any extra published fixtures.
+
+The **Comments** folder uses its own published post to test top-level comments, replies, both cursor directions, ownership, validation, and deletion. Its last request removes that post. To run just these requests in Bruno, create both test users first, run **Comments** in order, then delete the two test users.
 
 ```sh
 cd api-requests
