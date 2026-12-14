@@ -9,6 +9,7 @@ import com.loay.engine.exception.BusinessRuleException;
 import com.loay.engine.exception.ForbiddenOperationException;
 import com.loay.engine.exception.ResourceNotFoundException;
 import com.loay.engine.mapper.PostMapper;
+import com.loay.engine.repository.PostLikeRepository;
 import com.loay.engine.repository.PostRepository;
 import com.loay.engine.repository.TagRepository;
 import com.loay.engine.repository.UserRepository;
@@ -38,6 +39,7 @@ public class PostService {
     private final UserRepository userRepository;
     private final PostMapper postMapper;
     private final TagRepository tagRepository;
+    private final PostLikeRepository postLikeRepository;
 
     @Transactional
     public PostDetailResponse createPost(UUID authorId, CreatePostRequest request) {
@@ -147,6 +149,36 @@ public class PostService {
         return PageResponse.from(
                 posts.map(postMapper::toMyPostResponse)
         );
+    }
+
+    @Transactional
+    public boolean toggleLike(UUID userId, Long postId){
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Post", "id", postId));
+
+        if (post.getStatus() != PostStatus.PUBLISHED) {
+            throw new BusinessRuleException(
+                    "Only published posts can be liked"
+            );
+        }
+
+        User user = userService.getUserEntityById(userId);
+
+        PostLikeId postLikeId = new PostLikeId(postId, userId);
+
+        if (postLikeRepository.existsById(postLikeId)){
+            if (postLikeRepository.deleteLikeById(postLikeId) == 1) {
+                postRepository.decrementLikeCount(postId);
+            }
+            return false;
+        }
+
+        PostLike postLike = new PostLike();
+        postLike.setPost(post);
+        postLike.setUser(user);
+        postLikeRepository.save(postLike);
+        postRepository.incrementLikeCount(postId);
+        return true;
     }
 
     @Transactional

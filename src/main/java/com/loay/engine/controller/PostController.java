@@ -28,6 +28,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -72,6 +73,15 @@ public class PostController {
             @RequestParam(name = "size", defaultValue = "10") int size) {
 
         return ResponseEntity.ok(postService.getMyPosts(userId, status, page, size));
+    }
+
+    @PostMapping("/users/{userId}/posts/{postId}/likes/toggle")
+    public ResponseEntity<Map<String, Boolean>> toggleLike(
+            @PathVariable("userId") UUID userId,
+            @PathVariable("postId") Long postId) {
+
+        boolean liked = postService.toggleLike(userId, postId);
+        return ResponseEntity.ok(Map.of("liked", liked));
     }
 
     @DeleteMapping("/users/{userId}/posts/{postId}")
