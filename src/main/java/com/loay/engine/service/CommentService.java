@@ -3,6 +3,7 @@ package com.loay.engine.service;
 import com.loay.engine.dto.request.CreateCommentRequest;
 import com.loay.engine.dto.request.UpdateCommentRequest;
 import com.loay.engine.dto.response.CommentResponse;
+import com.loay.engine.dto.response.CursorPageResponse;
 import com.loay.engine.entity.Comment;
 import com.loay.engine.entity.Post;
 import com.loay.engine.entity.User;
@@ -14,9 +15,13 @@ import com.loay.engine.mapper.CommentMapper;
 import com.loay.engine.repository.CommentRepository;
 import com.loay.engine.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -71,6 +76,88 @@ public class CommentService {
     public void deleteComment(UUID userId, Long commentId){
         Comment comment = getCommentAndVerifyOwnership(userId, commentId);
         commentRepository.delete(comment);
+    }
+
+    public CursorPageResponse<CommentResponse> getPostComments(
+            Long postId,
+            LocalDateTime cursorDate,
+            Long cursorId,
+            int size
+    ){
+
+        if (size < 1 || size > 100) {
+            throw new BusinessRuleException("Page size must be between 1 and 100");
+        }
+        if ((cursorDate == null) != (cursorId == null)) {
+            throw new BusinessRuleException("Cursor date and ID must be provided together");
+        }
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Post", "id", postId));
+        if (post.getStatus() != PostStatus.PUBLISHED) {
+            throw new BusinessRuleException("Comments can only be accessed on published posts");
+        }
+
+        Pageable pageable = PageRequest.of(0, size + 1);
+        List<Comment> comments = commentRepository.findPostComments(postId, cursorDate, cursorId, pageable);
+
+        boolean hasNext = comments.size() > size;
+        comments = hasNext
+                ? comments.subList(0, size)
+                : comments;
+
+        List<CommentResponse> responses =
+                commentMapper.toResponseList(comments);
+
+        return CursorPageResponse.from(
+                responses,
+                hasNext,
+                comment -> comment.createdAt() + "," + comment.id()
+        );
+    }
+
+    public CursorPageResponse<CommentResponse> getCommentReplies(
+            Long commentId,
+            LocalDateTime cursorDate,
+            Long cursorId,
+            int size
+    ){
+
+        if (size < 1 || size > 100) {
+            throw new BusinessRuleException("Page size must be between 1 and 100");
+        }
+        if ((cursorDate == null) != (cursorId == null)) {
+            throw new BusinessRuleException("Cursor date and ID must be provided together");
+        }
+
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Comment", "id", commentId
+                ));
+
+        if (comment.getPost().getStatus() != PostStatus.PUBLISHED){
+            throw new BusinessRuleException("Comments can only be accessed on published posts");
+        }
+        if (comment.getParentComment() != null){
+            throw new BusinessRuleException("Replies can only be retrieved for top-level comments");
+        }
+
+        Pageable pageable = PageRequest.of(0, size + 1);
+        List<Comment> comments = commentRepository.findCommentReplies(commentId, cursorDate, cursorId, pageable);
+
+        boolean hasNext = comments.size() > size;
+        comments = hasNext
+                ? comments.subList(0, size)
+                : comments;
+
+        List<CommentResponse> responses =
+                commentMapper.toResponseList(comments);
+
+        return CursorPageResponse.from(
+                responses,
+                hasNext,
+                com -> com.createdAt() + "," + com.id()
+        );
     }
 
     private Comment getCommentAndVerifyOwnership(UUID userId, Long commentId) {

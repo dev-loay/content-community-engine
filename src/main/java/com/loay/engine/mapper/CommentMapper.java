@@ -9,6 +9,8 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
+import java.util.List;
+
 @Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CommentMapper {
 
@@ -25,6 +27,7 @@ public interface CommentMapper {
     @Mapping(target = "authorUsername", source = "user.username")
     @Mapping(target = "parentCommentId", source = "parentComment.id")
     CommentResponse toResponse(Comment comment);
+    List<CommentResponse> toResponseList(List<Comment> comments);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "post", ignore = true)
