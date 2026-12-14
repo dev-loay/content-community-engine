@@ -1,0 +1,10 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+src/main/resources/application*.properties
+src/main/resources/application*.yaml
+src/main/resources/application*.yml
+!docker/
+!docker/application.yaml
